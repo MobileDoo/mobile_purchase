@@ -5,6 +5,8 @@
     'category': 'Inventory/Purchase',
     'author': 'MobileDoo',
     'license': 'LGPL-3',
+    'website': 'https://mobiledoo.pages.dev/',
+    'images': ['static/description/banner.png'],
     'depends': ['mobile_connector', 'purchase'],
     'data': [],
     'installable': True,
