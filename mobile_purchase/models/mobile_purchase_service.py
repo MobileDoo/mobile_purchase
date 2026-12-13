@@ -26,6 +26,7 @@ class MobilePurchaseService(models.AbstractModel):
     _mobile_feature = 'purchase'
     _mobile_create_capability = None
     _mobile_scope_capabilities = {'mine': 'view', 'to_approve': 'approve'}
+    _mobile_approve_buttons = ('button_approve',)
     _mobile_core_field_names = [
         'partner_id', 'partner_ref', 'user_id', 'date_order', 'date_approve', 'date_planned', 'origin',
         'payment_term_id', 'amount_untaxed', 'amount_tax', 'amount_total', 'currency_id', 'state',
@@ -37,7 +38,10 @@ class MobilePurchaseService(models.AbstractModel):
     @api.model
     def _mobile_domain(self, scope, params):
         if scope == 'mine':
-            return [('user_id', '=', self.env.uid)]
+            # API 1.26 `stage`: requests for quotation, confirmed orders, or both (no stage).
+            stage = {'quotations': [('state', 'in', ['draft', 'sent', 'to approve'])],
+                     'orders': [('state', 'in', ['purchase', 'done'])]}.get(params.get('stage'), [])
+            return [('user_id', '=', self.env.uid)] + stage
         if scope == 'to_approve':
             return [('state', '=', 'to approve')]
         return super()._mobile_domain(scope, params)
